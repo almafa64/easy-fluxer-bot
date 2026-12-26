@@ -1,0 +1,7 @@
+.env
+node_modules
+commands/*
+!help.ts
+!reload.ts
+index.ts
+log

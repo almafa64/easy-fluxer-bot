@@ -1,0 +1,12 @@
+{
+	"fmt": {
+		"useTabs": true,
+		"lineWidth": 120,
+		"semiColons": true,
+		"exclude": [
+			"node_modules"
+		],
+		"useBraces": "preferNone",
+		"singleBodyPosition": "nextLine"
+	}
+}

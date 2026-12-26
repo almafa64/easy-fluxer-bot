@@ -1,0 +1,16 @@
+{
+	"deno.enable": false,
+	"editor.defaultFormatter": "jkillian.custom-local-formatters",
+	"customLocalFormatters.formatters": [
+		{
+			"command": "deno fmt ${file}",
+			"languages": ["typescript", "javascript", "json", "html", "css"]
+		}
+	],
+	"[typescript]": {
+		"editor.defaultFormatter": "jkillian.custom-local-formatters"
+	},
+	"[javascript]": {
+		"editor.defaultFormatter": "jkillian.custom-local-formatters"
+	}
+}
