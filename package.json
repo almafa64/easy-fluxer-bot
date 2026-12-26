@@ -1,5 +1,5 @@
 {
-	"name": "testbot",
+	"name": "easy-fluxer-bot",
 	"version": "1.0.0",
 	"description": "",
 	"type": "module",
@@ -10,8 +10,8 @@
 	},
 	"dependencies": {
 		"@fluxerjs/core": "^3.3.0",
-		"@fluxerjs/voice": "^3.1.0",
-		"@types/node": "^26.6.6",
+		"@fluxerjs/voice": "^3.5.0",
+		"@types/node": "^26.6.12",
 		"ansis": "^4.6.0",
 		"dateformat": "^5.0.5",
 		"dotenv": "^18.0.10",
@@ -23,6 +23,6 @@
 	},
 	"devDependencies": {
 		"@types/dateformat": "^5.0.3",
-		"tsx": "^4.23.15"
+		"tsx": "^4.23.16"
 	}
 }
