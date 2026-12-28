@@ -2,12 +2,15 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import { Command, InheritFlag, UserCommand } from "./command_types.ts";
 import {
-	AnyArgument,
+	AnyUserArgument,
 	Argument,
-	ArgumentType,
+	ArgumentSchema,
 	ArgumentTypes,
 	NumberArgumentOptions,
 	StringArgumentOptions,
+	UserArgument,
+	UserArgumentSchema,
+	UserArgumentTypes,
 } from "./argument_types.ts";
 import { Err, Ok, Result } from "ts-results-es";
 import { PermissionsBitField } from "@fluxerjs/core";
@@ -77,7 +80,7 @@ function check_number_arg_options(options: NumberArgumentOptions): Result<void, 
 	return Ok.EMPTY;
 }
 
-function check_arg_options(arg: AnyArgument): Result<void, string> {
+function check_arg_options(arg: AnyUserArgument): Result<void, string> {
 	const arg_options = arg.get_argument_options();
 
 	for (const [_type, options] of Object.entries(arg_options)) {
@@ -128,10 +131,10 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 			if (arg_name.search(/\W/) != -1)
 				return Err(`${arg_err(arg_name, command, file_path)} has non ASCII character(s)`);
 
-			let _type: ArgumentTypes;
+			let _type: UserArgumentTypes;
 			let opt = false;
 
-			if (arg_type instanceof Argument) {
+			if (arg_type instanceof UserArgument) {
 				const res = check_arg_options(arg_type);
 				if (res.isErr())
 					return res.mapErr((e) => `${arg_err(arg_name, command, file_path)} options error: ${e}`);
@@ -148,9 +151,9 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 			was_optional = opt;
 
 			if (Array.isArray(_type)) {
-				_type = _type as ArgumentType[];
+				_type = _type as ArgumentTypes;
 
-				let new_type: ArgumentTypes;
+				let new_type: UserArgumentTypes;
 
 				if (_type.length === 0) {
 					log(
@@ -165,7 +168,7 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 					new_type = [...new Set(_type)].sort(arg_type_sorter);
 				}
 
-				if (arg_type instanceof Argument)
+				if (arg_type instanceof UserArgument)
 					arg_type.type = new_type;
 				else
 					command.args[arg_name] = new_type;
@@ -218,13 +221,44 @@ function check_inherit(command: UserCommand, flag: InheritFlag) {
 	return command.inherit && (command.inherit & flag);
 }
 
+function convert_args_to_argument(args?: UserArgumentSchema) {
+	if (!args)
+		return;
+
+	const new_args: ArgumentSchema = {};
+
+	for (const [name, type] of Object.entries(args)) {
+		let arg: Argument;
+
+		if (type instanceof UserArgument) {
+			arg = new Argument(
+				typeof type.type === "object" ? type.type : [type.type],
+				type.description,
+				type.optional,
+				type.options ? type.get_argument_options() : undefined,
+			);
+		} else {
+			arg = new Argument(typeof type === "object" ? type : [type]);
+		}
+
+		new_args[name] = arg;
+	}
+
+	return new_args;
+}
+
 function extend_command(user_command: UserCommand, file_path: string, parent_command?: Command) {
 	const c = {
+		...user_command,
+
+		args: convert_args_to_argument(user_command.args),
+
 		file_path: file_path,
 		parent: parent_command,
 		roles: check_inherit(user_command, InheritFlag.Roles) ? parent_command?.roles?.slice() : user_command.roles,
 		users: check_inherit(user_command, InheritFlag.Users) ? parent_command?.users?.slice() : user_command.users,
 		permissions: (check_inherit(user_command, InheritFlag.Permissions) ? parent_command : user_command)?.permissions,
+
 		get_command_path() {
 			const path: string[] = [];
 			this.walk_parent_commands((command) => {
@@ -262,7 +296,6 @@ function extend_command(user_command: UserCommand, file_path: string, parent_com
 					return;
 			}
 		},
-		...user_command,
 	} as Command;
 
 	const path = c.get_command_path();
@@ -341,7 +374,7 @@ export async function read_command_files(folder: string): Promise<Result<typeof 
 	let err = [];
 
 	for (const file of await fs.readdir(folder, { withFileTypes: true })) {
-		if(file.name[0] == ".")
+		if (file.name[0] == ".")
 			continue;
 
 		const file_path = path.join(folder, file.name);

@@ -1,6 +1,6 @@
 import { Message, MessagePayload, PermissionsBitField } from "@fluxerjs/core";
 import { Command } from "./command_types.ts";
-import { Argument, ArgumentTypes } from "./argument_types.ts";
+import { ArgumentTypes } from "./argument_types.ts";
 import * as dotenv from "dotenv";
 import { log, LogLevels, Sites } from "./logging.ts";
 
@@ -97,13 +97,6 @@ export async function reply_with_split_at(
 
 export function permissions_to_name(permissions: bigint) {
 	return new PermissionsBitField(permissions).toArray();
-}
-
-export function arg_type_to_string(arg_type: ArgumentTypes) {
-	if (arg_type instanceof Argument)
-		arg_type = arg_type.type;
-
-	return `*${Array.isArray(arg_type) ? arg_type.join("* | *") : arg_type.toString()}*`;
 }
 
 export function command_sorter(a: Command, b: Command) {

@@ -1,12 +1,6 @@
 import { Command } from "./lib/command_types.ts";
-import {
-	AnyArgument,
-	Argument,
-	ArgumentSchema,
-	NumberArgumentOptions,
-	StringArgumentOptions,
-} from "./lib/argument_types.ts";
-import { arg_type_to_string, command_sorter, get_prefix, permissions_to_name } from "./lib/utils.ts";
+import { Argument, ArgumentSchema, NumberArgumentOptions, StringArgumentOptions } from "./lib/argument_types.ts";
+import { command_sorter, get_prefix, permissions_to_name } from "./lib/utils.ts";
 import { generate_command_usage } from "./lib/command_handler.ts";
 
 const PREFIX = get_prefix();
@@ -33,7 +27,7 @@ export function generate_number_argument_options(options: NumberArgumentOptions)
 	return out;
 }
 
-export function generate_argument_options(arg: AnyArgument, indent = 0) {
+export function generate_argument_options(arg: Argument, indent = 0) {
 	let out = "";
 
 	const l1 = " ".repeat((indent + 0) * 2);
@@ -64,21 +58,13 @@ export function generate_command_arguments(args: ArgumentSchema, indent = 0) {
 	const l1 = " ".repeat((indent + 0) * 2);
 	const l2 = " ".repeat((indent + 1) * 2);
 
-	for (let [arg_name, arg_type] of Object.entries(args)) {
-		let desc = "";
-		let opt = false;
-		let options = "";
-
-		if (arg_type instanceof Argument) {
-			desc = arg_type.description ? `: ${arg_type.description}` : "";
-			opt = arg_type.optional ?? false;
-			options = generate_argument_options(arg_type, indent + 2);
-
-			arg_type = arg_type.type;
-		}
+	for (let [arg_name, arg] of Object.entries(args)) {
+		let desc = arg.description ? `: ${arg.description}` : "";
+		let opt = arg.optional ?? false;
+		let options = generate_argument_options(arg, indent + 2);
 
 		const f = opt ? "*" : "**";
-		out += `\n${l1}- ${f}${arg_name}${f} (${arg_type_to_string(arg_type)})${desc}`;
+		out += `\n${l1}- ${f}${arg_name}${f} (${arg.types_to_string()})${desc}`;
 
 		if (options != "")
 			out += `\n${l2}- options: ${options}`;

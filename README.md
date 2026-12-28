@@ -14,13 +14,13 @@ Create command files inside `commands` (there is 2 builtin command that can be u
 Example command file (e.g. `commands/hello.ts` (it supports `.js` too, but types are better))
 
 ```ts
-import { Argument, create_command } from "#root/src/lib/command_handler.ts";
+import { UserArgument, create_command } from "#root/src/lib/command_handler.ts";
 
 export default create_command({
 	cmd: "hello",
 	help: "Says hi to you or `name` if defined",
 	args: {
-		"name": new Argument("string", "Any name", true),
+		"name": new UserArgument("string", "Any name", true),
 	},
 	execute: async (message, args) => {
 		// get guild from message

@@ -1,4 +1,4 @@
-import { Argument, create_command, generate_help_menu, get_command } from "#root/src/lib/command_handler.ts";
+import { create_command, generate_help_menu, get_command, UserArgument } from "#root/src/lib/command_handler.ts";
 import { generate_command_help } from "#root/src/help_command_functions.js";
 import { reply_with_split_at } from "#root/src/lib/utils.ts";
 
@@ -6,7 +6,7 @@ export default create_command({
 	cmd: "help",
 	help: "Display a compact help menu, use command selector for full menu page for one command",
 	args: {
-		"command": new Argument("string", "Select command to show help for", true),
+		"command": new UserArgument("string", "Select command to show help for", true),
 	},
 	execute: async (message, args) => {
 		const cmd_name = args.command;

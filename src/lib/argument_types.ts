@@ -22,25 +22,27 @@ export type ArgumentTypeMap = {
 };
 
 export type ArgumentType = typeof ArgumentLevels[number];
-export type ArgumentTypes = ArgumentType | readonly ArgumentType[];
+export type ArgumentTypes = readonly ArgumentType[];
+export type UserArgumentTypes = ArgumentType | ArgumentTypes;
 
 /** Get typescript type from {@link ArgumentTypeMap} with
  *   - value when T is {@link ArgumentType}
- *   - values when T is {@link ArgumentType}[]
+ *   - values when T is {@link ArgumentTypes}
  *   - if T is never[], then string type used
  */
-type ResolveTypes<T extends ArgumentTypes> = T extends ArgumentType ? ArgumentTypeMap[T]
-	: T extends readonly ArgumentType[] ? [T[number]] extends [never] ? string
+type ResolveTypes<T extends UserArgumentTypes> = T extends ArgumentType ? ArgumentTypeMap[T]
+	: T extends ArgumentTypes ? [T[number]] extends [never] ? string
 		: ArgumentTypeMap[T[number] & ArgumentType]
 	: never;
 
 /** Get typescript type from {@link ArgumentTypeMap} with
  *   - value when T is {@link ArgumentType}
- *   - values when T is {@link ArgumentType}[]
- *   - .type when T is {@link Argument}
+ *   - values when T is {@link ArgumentTypes}
+ *   - .type when T is {@link UserArgument}
  */
-export type ResolveArgument<T extends ArgumentTypes | Argument> = T extends Argument<infer A> ? ResolveTypes<A>
-	: T extends ArgumentTypes ? ResolveTypes<T>
+export type ResolveArgument<T extends UserArgumentTypes | UserArgument> = T extends UserArgument<infer A>
+	? ResolveTypes<A>
+	: T extends UserArgumentTypes ? ResolveTypes<T>
 	: never;
 
 /** Filter options for string arguments */
@@ -58,7 +60,7 @@ export interface NumberArgumentOptions {
 }
 
 /**
- * Map for getting option type for Argument type name
+ * Map for getting option type with ArgumentType
  *
  * Must have an entry for all type names in {@link ArgumentLevels}
  */
@@ -72,23 +74,23 @@ type OptionsTypeMap = {
 };
 
 /** Get avaliable options keyed with type name for argument when argument.type is list from {@link OptionsTypeMap} (and remove never entries) */
-export type ArgumentOptions<T extends readonly ArgumentType[]> = {
+export type ArgumentOptions<T extends ArgumentTypes> = {
 	[K in T[number] as OptionsTypeMap[K] extends never ? never : K]?: OptionsTypeMap[K];
 };
 
 /** Get ...ArgumentOptions from {@link OptionsTypeMap}
  *   - single options when T is {@link ArgumentType}
- *   - dict of options when T is {@link ArgumentType}[]
+ *   - dict of options when T is {@link ArgumentTypes}
  */
-export type ResolveOption<T extends ArgumentTypes> = T extends ArgumentType ? OptionsTypeMap[T]
-	: T extends readonly ArgumentType[] ? ArgumentOptions<T>
+export type ResolveOption<T extends UserArgumentTypes> = T extends ArgumentType ? OptionsTypeMap[T]
+	: T extends ArgumentTypes ? ArgumentOptions<T>
 	: never;
 
 // TODO: builder
 /**
  * Class to use more complex arguments for command definition
  */
-export class Argument<const T extends ArgumentTypes = ArgumentTypes> {
+export class UserArgument<const T extends UserArgumentTypes = UserArgumentTypes> {
 	/**
 	 * @param type Type(s) to limit this argument to (on empty list it uses "string")
 	 * @param description Description to show in help menu
@@ -102,7 +104,7 @@ export class Argument<const T extends ArgumentTypes = ArgumentTypes> {
 		public options?: ResolveOption<T>,
 	) {}
 
-	private is_type_array(): this is Argument<readonly ArgumentType[]> {
+	private is_type_array(): this is UserArgument<ArgumentTypes> {
 		return Array.isArray(this.type);
 	}
 
@@ -114,7 +116,7 @@ export class Argument<const T extends ArgumentTypes = ArgumentTypes> {
 		if (!this.options)
 			return {};
 
-		let arg_options: ArgumentOptions<readonly ArgumentType[]> = {};
+		let arg_options: ArgumentOptions<ArgumentTypes> = {};
 
 		if (this.is_type_array())
 			arg_options = this.options;
@@ -127,11 +129,31 @@ export class Argument<const T extends ArgumentTypes = ArgumentTypes> {
 	}
 }
 
-/** Union of all possible Argument\<T\> */
-export type AnyArgument =
+/** Union of all possible UserArgument\<T\> */
+export type AnyUserArgument =
 	| {
-		[K in ArgumentType]: Argument<K>;
+		[K in ArgumentType]: UserArgument<K>;
 	}[ArgumentType]
-	| Argument<readonly ArgumentType[]>;
+	| UserArgument<ArgumentTypes>;
 
-export type ArgumentSchema = Record<string, ArgumentTypes | AnyArgument>;
+export class Argument<const T extends ArgumentTypes = ArgumentTypes> extends UserArgument<T> {
+	constructor(
+		public override type: T,
+		description?: string,
+		optional?: boolean,
+		options?: ResolveOption<T>,
+	) {
+		super(type, description, optional, options);
+	}
+
+	override get_argument_options() {
+		return (this.options ?? {}) as ArgumentOptions<ArgumentTypes>;
+	}
+
+	types_to_string() {
+		return `*${this.type.join("* | *")}*`;
+	}
+}
+
+export type UserArgumentSchema = Record<string, UserArgumentTypes | AnyUserArgument>;
+export type ArgumentSchema = Record<string, Argument>;

@@ -1,10 +1,10 @@
 import { Message, PermissionFlags } from "@fluxerjs/core";
-import { ArgumentSchema, ResolveArgument } from "./argument_types.ts";
+import { ArgumentSchema, ResolveArgument, UserArgumentSchema } from "./argument_types.ts";
 
 export type CommandHelpGenerator = (command: Command, compact?: boolean, indent?: number) => string;
 
 /** Make object with T's keys and resolved typescript argument type */
-export type CommandArgs<T extends ArgumentSchema> = {
+export type CommandArgs<T extends UserArgumentSchema> = {
 	[K in keyof T]: ResolveArgument<T[K]>;
 };
 
@@ -16,7 +16,7 @@ export enum InheritFlag {
 	All = Users | Roles | Permissions,
 }
 
-export interface UserCommand<T extends ArgumentSchema = ArgumentSchema> {
+export interface UserCommand<T extends UserArgumentSchema = UserArgumentSchema> {
 	/** Name of command */
 	cmd: string;
 
@@ -72,9 +72,6 @@ export interface UserCommand<T extends ArgumentSchema = ArgumentSchema> {
 	 */
 	setup?(): void;
 }
-
-// TODO: it would be easier for codebase if single type options got converted to dict of options
-// TODO: it would be easier for codebase if normal types got converted into Argument
 
 export interface Command<T extends ArgumentSchema = ArgumentSchema> extends UserCommand<T> {
 	sub_commands?: Command[];

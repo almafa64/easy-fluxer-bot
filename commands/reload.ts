@@ -1,9 +1,9 @@
 import {
-	Argument,
 	create_command,
 	reload_all_command,
 	reload_command,
 	reload_command_file,
+	UserArgument,
 } from "#root/src/lib/command_handler.ts";
 import { InheritFlag } from "#root/src/lib/command_types.ts";
 import { PermissionFlags } from "@fluxerjs/core";
@@ -12,7 +12,7 @@ export default create_command({
 	cmd: "reload",
 	help: "Reload commands",
 	args: {
-		"command": new Argument("string", "Select command to reload or 'all' to reload all command"),
+		"command": new UserArgument("string", "Select command to reload or 'all' to reload all command"),
 	},
 	permissions: PermissionFlags.Administrator,
 	execute: async (message, args) => {

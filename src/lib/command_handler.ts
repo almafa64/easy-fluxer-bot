@@ -4,14 +4,14 @@ import { Guild, Message } from "@fluxerjs/core";
 import { SnowflakeUtil } from "@fluxerjs/util";
 import { read_command_file, read_command_files } from "./command_file_parser.ts";
 import { Command, CommandHelpGenerator, UserCommand } from "./command_types.ts";
-import { Argument, ArgumentSchema } from "./argument_types.ts";
+import { UserArgumentSchema } from "./argument_types.ts";
 import { Err, Ok, Result } from "ts-results-es";
 import { command_sorter, get_prefix, permissions_to_name } from "./utils.ts";
 import { create_args_object } from "./argument_handler.ts";
 import { log, LogLevels, Sites } from "./logging.ts";
 
 // re-export Argument so command files only have to import this module
-export { Argument } from "./argument_types.ts";
+export { UserArgument } from "./argument_types.ts";
 
 const PREFIX = get_prefix();
 
@@ -21,7 +21,7 @@ let command_dir = path.resolve("./commands");
 if (path.basename(path.dirname(command_dir)) === "src")
 	command_dir = path.resolve("../commands");
 
-export function create_command<T extends ArgumentSchema>(command: UserCommand<T>) {
+export function create_command<T extends UserArgumentSchema>(command: UserCommand<T>) {
 	return command;
 }
 
@@ -296,12 +296,8 @@ export function generate_command_usage(command: Command) {
 
 	out += `__usage__: \`${PREFIX}${full_cmd}`;
 	if (command.args && Object.entries(command.args).length > 0) {
-		for (let [arg_name, arg_type] of Object.entries(command.args)) {
-			let opt = false;
-
-			if (arg_type instanceof Argument)
-				opt = arg_type.optional ?? false;
-
+		for (let [arg_name, arg] of Object.entries(command.args)) {
+			const opt = arg.optional ?? false;
 			out += opt ? ` [${arg_name}]` : ` <${arg_name}>`;
 		}
 	}

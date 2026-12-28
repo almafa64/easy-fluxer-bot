@@ -1,6 +1,5 @@
 import { Guild } from "@fluxerjs/core";
 import {
-	AnyArgument,
 	Argument,
 	ArgumentLevels,
 	ArgumentSchema,
@@ -13,7 +12,6 @@ import {
 import { Err, None, Ok, Option, Result, Some } from "ts-results-es";
 import { SnowflakeUtil } from "@fluxerjs/util";
 import { Command, CommandArgs } from "./command_types.ts";
-import { arg_type_to_string } from "./utils.ts";
 
 const _arg_levels = ArgumentLevels.reduce((res, cur, i) => ({ ...res, [cur]: i }), {} as Record<ArgumentType, number>);
 
@@ -102,8 +100,6 @@ async function convert_arg_to_types(
 	arg_value: string,
 	guild: Guild,
 ): ReturnType<typeof convert_arg_to_type> {
-	arg_types = Array.isArray(arg_types) ? arg_types : [arg_types];
-
 	for (const type of arg_types) {
 		const typed_arg = await convert_arg_to_type(type, arg_value, guild);
 		if (typed_arg.isSome())
@@ -115,54 +111,56 @@ async function convert_arg_to_types(
 
 /**
  * Handles keyword arguments (e.g. arg5:"test" --> command.args["args5"] = "test" (only for visualization))
- * @param command_args list of [arg name, arg type | Argument] tuple from Command
- * @param args list of string argument values from parse_prefix_command
+ * @param command_args list of [arg name, {@link Argument}] tuple from Command
+ * @param arg_values list of string argument values from parse_prefix_command
  * @returns Ok(\<list of (string or undefined) argument values without keywords\>), Err(\<error\>) on parsing error
  */
 function handle_keyword_args(
-	command_args: [string, ArgumentSchema[string]][],
-	args: string[],
-): Result<typeof new_args, string> {
-	const new_args: (string | undefined)[] = [];
-	new_args.length = command_args.length;
+	command_args: [keyof ArgumentSchema, ArgumentSchema[keyof ArgumentSchema]][],
+	arg_values: string[],
+): Result<typeof new_arg_values, string> {
+	const new_arg_values: (string | undefined)[] = [];
+	new_arg_values.length = command_args.length;
 
 	let prev_keyword = undefined;
 	for (let i = 0; i < command_args.length; i++) {
-		const arg = args[i];
+		const arg_value = arg_values[i];
 
-		if (!arg)
+		if (!arg_value)
 			continue;
 
-		const colon = arg.indexOf(":");
+		const colon = arg_value.indexOf(":");
 		if (colon === -1) {
 			if (prev_keyword) {
 				return Err(
-					`Cannot use non keyword argument '${arg}' (${command_args[i][0]}) after a keyword argument '${prev_keyword}'`,
+					`Cannot use non keyword argument '${arg_value}' (${
+						command_args[i][0]
+					}) after a keyword argument '${prev_keyword}'`,
 				);
 			}
 
-			new_args[i] = arg;
+			new_arg_values[i] = arg_value;
 			continue;
 		}
 
-		const keyword = arg.slice(0, colon);
+		const keyword = arg_value.slice(0, colon);
 		const keyword_index = command_args.findIndex((v) => v[0] === keyword);
 		if (keyword_index === -1)
 			continue;
 
-		if (keyword_index < i && new_args[keyword_index]) {
+		if (keyword_index < i && new_arg_values[keyword_index]) {
 			return Err(
-				`Cannot use keyword argument '${arg}' on already defined argument '${args[keyword_index]}' (${
+				`Cannot use keyword argument '${arg_value}' on already defined argument '${arg_values[keyword_index]}' (${
 					command_args[keyword_index][0]
 				})`,
 			);
 		}
 
-		new_args[keyword_index] = arg.slice(colon + 1);
-		prev_keyword = arg;
+		new_arg_values[keyword_index] = arg_value.slice(colon + 1);
+		prev_keyword = arg_value;
 	}
 
-	return Ok(new_args);
+	return Ok(new_arg_values);
 }
 
 function check_string_argument_options(options: StringArgumentOptions, arg_value: string): Result<void, string> {
@@ -204,9 +202,12 @@ function check_number_argument_options(options: NumberArgumentOptions, arg_value
 }
 
 function check_argument_options(
-	arg: AnyArgument,
+	arg: Argument,
 	arg_value: ArgumentTypeMap[ArgumentType],
 ): Result<void, string> {
+	if (!arg.options)
+		return Ok.EMPTY;
+
 	const arg_options = arg.get_argument_options();
 
 	if (typeof arg_value === "string")
@@ -243,34 +244,26 @@ export async function create_args_object(
 	const arg_values = res.value;
 
 	for (let i = 0; i < command_args.length; i++) {
-		let [arg_name, arg_type] = command_args[i];
+		const [arg_name, arg] = command_args[i];
 		const arg_value = arg_values[i];
-		let _type: ArgumentTypes;
 
 		if (!arg_value) {
-			if (!(arg_type instanceof Argument && arg_type.optional))
+			if (!arg.optional)
 				return Err(`Required argument '${arg_name}' was not given`);
 			continue;
 		}
 
-		if (arg_type instanceof Argument)
-			_type = arg_type.type;
-		else
-			_type = arg_type;
-
-		const real_value_res = (await convert_arg_to_types(_type, arg_value, guild))
+		const real_value_res = (await convert_arg_to_types(arg.type, arg_value, guild))
 			.toResult(
-				`Couldn't convert **${arg_name}**: \`${arg_value}\` to any of the defined types [${arg_type_to_string(_type)}]`,
+				`Couldn't convert **${arg_name}**: \`${arg_value}\` to any of the defined types [${arg.types_to_string()}]`,
 			);
 
 		if (real_value_res.isErr())
 			return real_value_res;
 
-		if (arg_type instanceof Argument) {
-			const res = check_argument_options(arg_type, real_value_res.value);
-			if (res.isErr())
-				return res.mapErr((e) => `Argument '${arg_name}' error: ${e}`);
-		}
+		const res = check_argument_options(arg, real_value_res.value);
+		if (res.isErr())
+			return res.mapErr((e) => `Argument '${arg_name}' error: ${e}`);
 
 		args_object[arg_name] = real_value_res.value;
 	}
