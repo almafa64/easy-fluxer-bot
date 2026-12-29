@@ -126,6 +126,9 @@ function handle_keyword_args(
 	for (let i = 0; i < command_args.length; i++) {
 		const arg_value = arg_values[i];
 
+		if (arg_value === undefined)
+			continue;
+
 		const colon = arg_value.indexOf(":");
 		if (colon === -1) {
 			if (prev_keyword !== undefined) {
