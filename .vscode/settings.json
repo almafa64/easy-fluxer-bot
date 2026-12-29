@@ -4,13 +4,28 @@
 	"customLocalFormatters.formatters": [
 		{
 			"command": "deno fmt ${file}",
-			"languages": ["typescript", "javascript", "json", "html", "css"]
+			"languages": [
+				"typescript",
+				"javascript",
+				"json",
+				"html",
+				"css"
+			]
 		}
 	],
+	"js/ts.validate.enabled": true,
+	"js/ts.tsserver.experimental.enableProjectDiagnostics": true,
 	"[typescript]": {
 		"editor.defaultFormatter": "jkillian.custom-local-formatters"
 	},
 	"[javascript]": {
 		"editor.defaultFormatter": "jkillian.custom-local-formatters"
-	}
+	},
+	"eslint.validate": [
+		"javascript",
+		"typescript"
+	],
+	"eslint.lintTask.enable": true,
+	"eslint.useESLintClass": true,
+	"eslint.lintTask.command": "npx eslint"
 }

@@ -115,6 +115,8 @@ async function check_perms_for_author(
 	message: Message,
 	guild: Guild,
 ): Promise<Result<boolean, string>> {
+	// there must be at least permission to check
+	// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
 	if (!command.permissions)
 		return Ok(false);
 
@@ -273,7 +275,7 @@ async function command_handler_init() {
  * @param command_help_generator Callback function to generate help for one command
  * @param compact true to only show command name and help string, false to show everything
  */
-export function generate_help_menu(command_help_generator: CommandHelpGenerator, compact?: boolean) {
+export function generate_help_menu(command_help_generator: CommandHelpGenerator, compact = false) {
 	if (!commands)
 		throw new Error("Command handler was not initialized");
 
@@ -296,7 +298,7 @@ export function generate_command_usage(command: Command) {
 
 	out += `__usage__: \`${PREFIX}${full_cmd}`;
 	if (command.args && Object.entries(command.args).length > 0) {
-		for (let [arg_name, arg] of Object.entries(command.args)) {
+		for (const [arg_name, arg] of Object.entries(command.args)) {
 			const opt = arg.optional ?? false;
 			out += opt ? ` [${arg_name}]` : ` <${arg_name}>`;
 		}

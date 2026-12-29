@@ -121,8 +121,11 @@ export class UserArgument<const T extends UserArgumentTypes = UserArgumentTypes>
 		if (this.is_type_array())
 			arg_options = this.options;
 		else {
-			if (this.type === "string" || this.type === "number")
+			if (this.type === "string" || this.type === "number") {
+				// dont want extra ifs to remove the union so this will do
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				(arg_options as unknown as any)[this.type] = this.options;
+			}
 		}
 
 		return arg_options;

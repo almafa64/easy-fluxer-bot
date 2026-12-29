@@ -32,6 +32,8 @@ const LONGEST_LEVEL_LENGTH = Math.max(...Object.values(LogLevels).map((v) => v.l
 const LONGEST_SITE_LENGTH = Math.max(...Object.values(Sites).map((v) => v.length));
 
 function format_date(date: Date, fmt?: string) {
+	// only use fmt if there is at least one char
+	// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
 	return fmt ? dateFormat(date, fmt) : date.toISOString();
 }
 
@@ -52,6 +54,8 @@ export function create_new_log(name?: string) {
 
 let _log_file_handle: number | undefined = undefined;
 function setup_logging() {
+	// handle must be bigger than 0
+	// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
 	if (_log_file_handle)
 		return _log_file_handle;
 
@@ -65,13 +69,15 @@ function setup_logging() {
  * @param file_handle if undefined, creates a log file based on {@link get_log_name}
  * @param only_file if true then this wont print to stdout, otherwise it prints
  */
-export function tee(msg: string, file_handle?: number, only_file?: boolean) {
+export function tee(msg: string, file_handle?: number, only_file = false) {
 	if (!only_file)
 		console.log(msg);
 
 	const encoder = new TextEncoder();
 	const data = encoder.encode(ansis.strip(msg) + "\n");
 
+	// handle must be bigger than 0
+	// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
 	if (!file_handle)
 		file_handle = setup_logging();
 

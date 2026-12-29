@@ -1,12 +1,13 @@
 {
 	"name": "easy-fluxer-bot",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "",
 	"type": "module",
 	"main": "src/index.ts",
 	"scripts": {
 		"main": "node --import=tsx src/index.ts",
-		"example": "node --import=tsx src/index.example.ts"
+		"example": "node --import=tsx src/index.example.ts",
+		"lint": "eslint ."
 	},
 	"dependencies": {
 		"@fluxerjs/core": "^3.3.0",
@@ -22,7 +23,10 @@
 		"#root/*.ts": "./*.ts"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@types/dateformat": "^5.0.3",
-		"tsx": "^4.23.16"
+		"eslint": "^10.17.0",
+		"tsx": "^4.23.16",
+		"typescript-eslint": "^8.79.0"
 	}
 }

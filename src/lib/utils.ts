@@ -1,25 +1,24 @@
 import { Message, MessagePayload, PermissionsBitField } from "@fluxerjs/core";
 import { Command } from "./command_types.ts";
-import { ArgumentTypes } from "./argument_types.ts";
 import * as dotenv from "dotenv";
 import { log, LogLevels, Sites } from "./logging.ts";
 
 dotenv.config();
 
 const prefix = process.env.PREFIX!;
-if (!prefix) {
+if (prefix === undefined) {
 	log(LogLevels.ERROR, Sites.BOT, "no prefix set!");
 	process.exit(1);
 }
 
 const token = process.env.TOKEN!;
-if (!token) {
+if (token === undefined) {
 	log(LogLevels.ERROR, Sites.BOT, "no token set!");
 	process.exit(1);
 }
 
 let url = process.env.URL!;
-if (!url) {
+if (url === undefined) {
 	log(LogLevels.INFO, Sites.BOT, "no url set, using https://fluxer.com");
 	url = "https://fluxer.com";
 }
@@ -47,7 +46,7 @@ function* split_at_indexes(str: string, max_length: number, at: string): ReturnT
 	let msg_start_index = 0;
 	while (msg_start_index < str.length) {
 		const current_max_msg = str.slice(msg_start_index, msg_start_index + max_length);
-		let current_msg_part_end_index = 0;
+		let current_msg_part_end_index;
 
 		if (current_max_msg.length < msg_start_index + max_length)
 			current_msg_part_end_index = current_max_msg.length;

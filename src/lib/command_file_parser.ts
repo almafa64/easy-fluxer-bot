@@ -28,7 +28,7 @@ function arg_err(arg_name: string, command: UserCommand, file_path: string) {
 
 function check_string_arg_options(options: StringArgumentOptions): Result<void, string> {
 	if (options.literals) {
-		if (options.max_length || options.min_length)
+		if (options.max_length !== undefined || options.min_length !== undefined)
 			return Err("cannot set max_length nor min_length when argument has literals");
 		for (const e of options.literals) {
 			if (typeof e !== "string")
@@ -36,17 +36,17 @@ function check_string_arg_options(options: StringArgumentOptions): Result<void, 
 		}
 	}
 
-	if (options.min_length) {
+	if (options.min_length !== undefined) {
 		if (typeof options.min_length !== "number")
 			return Err(`min_length must be a number`);
 		if (options.min_length < 0)
 			return Err(`min_length cannot be negative`);
 	}
 
-	if (options.max_length) {
+	if (options.max_length !== undefined) {
 		if (typeof options.max_length !== "number")
 			return Err(`max_length must be a number`);
-		if (options.min_length && options.min_length >= options.max_length)
+		if (options.min_length !== undefined && options.min_length >= options.max_length)
 			return Err(`min_length cannot be greater than or equal to max_length`);
 	}
 
@@ -55,7 +55,7 @@ function check_string_arg_options(options: StringArgumentOptions): Result<void, 
 
 function check_number_arg_options(options: NumberArgumentOptions): Result<void, string> {
 	if (options.literals) {
-		if (options.min || options.max)
+		if (options.min !== undefined || options.max !== undefined)
 			return Err("cannot set max nor min when argument has literals");
 		for (const e of options.literals) {
 			if (typeof e !== "number")
@@ -63,17 +63,17 @@ function check_number_arg_options(options: NumberArgumentOptions): Result<void, 
 		}
 	}
 
-	if (options.min) {
+	if (options.min !== undefined) {
 		if (typeof options.min !== "number")
 			return Err(`min must be a number`);
 		if (options.min < 0)
 			return Err(`min cannot be negative`);
 	}
 
-	if (options.max) {
+	if (options.max !== undefined) {
 		if (typeof options.max !== "number")
 			return Err(`max must be a number`);
-		if (options.min && options.min >= options.max)
+		if (options.min !== undefined && options.min >= options.max)
 			return Err(`min cannot be greater than or equal to max`);
 	}
 
@@ -176,7 +176,7 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 		}
 	}
 
-	if (command.permissions) {
+	if (command.permissions !== undefined) {
 		try {
 			PermissionsBitField.resolve(command.permissions);
 		} catch (e) {
@@ -184,12 +184,12 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 		}
 	}
 
-	if (command.inherit) {
+	if (command.inherit !== undefined) {
 		if (command.inherit > InheritFlag.All)
 			return Err(`command '${command.cmd}' has bad inheritence settings`);
 	}
 
-	let errs: string[] = [];
+	const errs: string[] = [];
 
 	if (command.sub_commands) {
 		for (let i = command.sub_commands.length - 1; i >= 0; i--) {
@@ -218,7 +218,7 @@ function check_user_command(command: UserCommand, file_path: string): Result<voi
 }
 
 function check_inherit(command: UserCommand, flag: InheritFlag) {
-	return command.inherit && (command.inherit & flag);
+	return (command.inherit !== undefined) && ((command.inherit & flag) !== 0);
 }
 
 function convert_args_to_argument(args?: UserArgumentSchema) {
@@ -270,29 +270,31 @@ function extend_command(user_command: UserCommand, file_path: string, parent_com
 			return this.get_command_path().join(" ");
 		},
 		get_root_command() {
+			// eslint-disable-next-line @typescript-eslint/no-this-alias
 			let c = this;
 			this.walk_parent_commands((command) => {
 				c = command;
 			});
 			return c;
 		},
-		walk_commands(cb, skip_base) {
+		walk_commands(cb, skip_base = false) {
 			if (!skip_base)
 				cb(this);
 
 			for (const sub of this.sub_commands ?? [])
 				sub.walk_commands(cb, skip_base);
 		},
-		walk_parent_commands(cb, skip_base) {
-			let c: Command = this;
+		walk_parent_commands(cb, skip_base = false) {
+			// eslint-disable-next-line @typescript-eslint/no-this-alias
+			let c = this;
 
-			if (!skip_base && cb(c))
+			if (!skip_base && cb(c) == true)
 				return;
 
 			while (c.parent) {
 				c = c.parent;
 
-				if (cb(c))
+				if (cb(c) == true)
 					return;
 			}
 		},
@@ -371,7 +373,7 @@ export async function read_command_files(folder: string): Promise<Result<typeof 
 
 	folder = path.resolve(folder);
 
-	let err = [];
+	const err = [];
 
 	for (const file of await fs.readdir(folder, { withFileTypes: true })) {
 		if (file.name[0] == ".")

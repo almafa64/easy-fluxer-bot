@@ -126,12 +126,9 @@ function handle_keyword_args(
 	for (let i = 0; i < command_args.length; i++) {
 		const arg_value = arg_values[i];
 
-		if (!arg_value)
-			continue;
-
 		const colon = arg_value.indexOf(":");
 		if (colon === -1) {
-			if (prev_keyword) {
+			if (prev_keyword !== undefined) {
 				return Err(
 					`Cannot use non keyword argument '${arg_value}' (${
 						command_args[i][0]
@@ -148,7 +145,7 @@ function handle_keyword_args(
 		if (keyword_index === -1)
 			continue;
 
-		if (keyword_index < i && new_arg_values[keyword_index]) {
+		if (keyword_index < i && new_arg_values[keyword_index] !== undefined) {
 			return Err(
 				`Cannot use keyword argument '${arg_value}' on already defined argument '${arg_values[keyword_index]}' (${
 					command_args[keyword_index][0]
@@ -169,12 +166,12 @@ function check_string_argument_options(options: StringArgumentOptions, arg_value
 			return Err(`'${arg_value}' isn't included in valid values ['${options.literals.join("', '")}']`);
 	}
 
-	if (options.min_length) {
+	if (options.min_length !== undefined) {
 		if (arg_value.length < options.min_length)
 			return Err(`'${arg_value}' length (${arg_value.length}) is lesser than ${options.min_length}`);
 	}
 
-	if (options.max_length) {
+	if (options.max_length !== undefined) {
 		if (arg_value.length > options.max_length)
 			return Err(`'${arg_value}' length (${arg_value.length}) is greater than ${options.max_length}`);
 	}
@@ -188,12 +185,12 @@ function check_number_argument_options(options: NumberArgumentOptions, arg_value
 			return Err(`'${arg_value}' isn't included in valid values ['${options.literals.join("', '")}']`);
 	}
 
-	if (options.min) {
+	if (options.min !== undefined) {
 		if (arg_value < options.min)
 			return Err(`'${arg_value}' is lesser than ${options.min}`);
 	}
 
-	if (options.max) {
+	if (options.max !== undefined) {
 		if (arg_value > options.max)
 			return Err(`'${arg_value}' is greater than ${options.max}`);
 	}
@@ -247,8 +244,8 @@ export async function create_args_object(
 		const [arg_name, arg] = command_args[i];
 		const arg_value = arg_values[i];
 
-		if (!arg_value) {
-			if (!arg.optional)
+		if (arg_value === undefined) {
+			if (!(arg.optional ?? false))
 				return Err(`Required argument '${arg_name}' was not given`);
 			continue;
 		}

@@ -14,7 +14,7 @@ Create command files inside `commands` (there is 2 builtin command that can be u
 Example command file (e.g. `commands/hello.ts` (it supports `.js` too, but types are better))
 
 ```ts
-import { UserArgument, create_command } from "#root/src/lib/command_handler.ts";
+import { create_command, UserArgument } from "#root/src/lib/command_handler.ts";
 
 export default create_command({
 	cmd: "hello",
@@ -42,14 +42,16 @@ export default create_command({
 
 ## Commiting
 
-Before any commit (more importantly before PRs) please run `deno fmt` from project's root directory. And there is a
-`.vscode/settings.json` with a preset formatter (needed
-[extension](https://marketplace.visualstudio.com/items?itemName=jkillian.custom-local-formatters)) to use `deno fmt`
-when formatting files.
-
 Yes this isn't a deno project, sadly deno team announced its end of development (hopefully it'll live through open
 source). Anyway I like deno's formatter, so there is a `deno.json` for formatting configs, but this project doesn't uses
 any other deno tool.
+
+Before any commit (more importantly before PRs) please run the following commands
+
+1. `npx eslint .` or run vscode task `eslint: lint whole fodler` to get every possible lint error (and fix them).
+2. `deno fmt` from project's root directory. And there is a `.vscode/settings.json` with a preset formatter (needed
+   [extension](https://marketplace.visualstudio.com/items?itemName=jkillian.custom-local-formatters)) to use `deno fmt`
+   when formatting files.
 
 ## Background info
 

@@ -6,7 +6,7 @@ import { generate_command_usage } from "./lib/command_handler.ts";
 const PREFIX = get_prefix();
 
 export function generate_string_argument_options(options: StringArgumentOptions) {
-	let out = "";
+	let out;
 
 	if (options.literals)
 		out = `Usable values: '${options.literals.join("', '")}'`;
@@ -17,7 +17,7 @@ export function generate_string_argument_options(options: StringArgumentOptions)
 }
 
 export function generate_number_argument_options(options: NumberArgumentOptions) {
-	let out = "";
+	let out;
 
 	if (options.literals)
 		out = `Usable values: '${options.literals.join("', '")}'`;
@@ -58,10 +58,12 @@ export function generate_command_arguments(args: ArgumentSchema, indent = 0) {
 	const l1 = " ".repeat((indent + 0) * 2);
 	const l2 = " ".repeat((indent + 1) * 2);
 
-	for (let [arg_name, arg] of Object.entries(args)) {
-		let desc = arg.description ? `: ${arg.description}` : "";
-		let opt = arg.optional ?? false;
-		let options = generate_argument_options(arg, indent + 2);
+	for (const [arg_name, arg] of Object.entries(args)) {
+		// only show description if it has at least one char
+		// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
+		const desc = arg.description ? `: ${arg.description}` : "";
+		const opt = arg.optional ?? false;
+		const options = generate_argument_options(arg, indent + 2);
 
 		const f = opt ? "*" : "**";
 		out += `\n${l1}- ${f}${arg_name}${f} (${arg.types_to_string()})${desc}`;
@@ -73,7 +75,7 @@ export function generate_command_arguments(args: ArgumentSchema, indent = 0) {
 	return out;
 }
 
-export function generate_command_help(command: Command, compact?: boolean, indent = 0) {
+export function generate_command_help(command: Command, compact: boolean = false, indent = 0) {
 	if (command.help === false)
 		return "";
 
@@ -111,7 +113,9 @@ export function generate_command_help(command: Command, compact?: boolean, inden
 	if (command.execute) {
 		out += `\n${l1}- **${PREFIX}${full_cmd}**`;
 
-		if (command.help && command.help != "")
+		// only show help if it has at least one char
+		// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
+		if (command.help)
 			out += `: ${command.help}`;
 
 		if (!compact) {
@@ -126,6 +130,8 @@ export function generate_command_help(command: Command, compact?: boolean, inden
 			if (command.users)
 				out += `\n${l2}- __users__: ${command.users.join(", ")}`;
 
+			// only show permissions if at least one exists
+			// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
 			if (command.permissions)
 				out += `\n${l2}- __permissions__: ${permissions_to_name(command.permissions).join(", ")}`;
 		}
