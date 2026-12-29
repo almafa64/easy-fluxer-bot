@@ -46,6 +46,8 @@ function check_string_arg_options(options: StringArgumentOptions): Result<void, 
 	if (options.max_length !== undefined) {
 		if (typeof options.max_length !== "number")
 			return Err(`max_length must be a number`);
+		if (options.max_length < 0)
+			return Err(`max_length cannot be negative`);
 		if (options.min_length !== undefined && options.min_length >= options.max_length)
 			return Err(`min_length cannot be greater than or equal to max_length`);
 	}
@@ -66,8 +68,6 @@ function check_number_arg_options(options: NumberArgumentOptions): Result<void, 
 	if (options.min !== undefined) {
 		if (typeof options.min !== "number")
 			return Err(`min must be a number`);
-		if (options.min < 0)
-			return Err(`min cannot be negative`);
 	}
 
 	if (options.max !== undefined) {
