@@ -48,8 +48,9 @@ any other deno tool.
 
 Before any commit (more importantly before PRs) please run the following commands
 
-1. `npx eslint .` or run vscode task `eslint: lint whole fodler` to get every possible lint error (and fix them).
-2. `deno fmt` from project's root directory. And there is a `.vscode/settings.json` with a preset formatter (needed
+1. `npm run lint` or run vscode task `eslint: lint whole fodler` to get every possible lint error (and fix them!).
+2. `npm run test` to run \*.test.\* files inside `src` folder.
+3. `deno fmt` from project's root directory. And there is a `.vscode/settings.json` with a preset formatter (needed
    [extension](https://marketplace.visualstudio.com/items?itemName=jkillian.custom-local-formatters)) to use `deno fmt`
    when formatting files.
 

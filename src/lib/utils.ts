@@ -48,7 +48,7 @@ function* split_at_indexes(str: string, max_length: number, at: string): ReturnT
 		const current_max_msg = str.slice(msg_start_index, msg_start_index + max_length);
 		let current_msg_part_end_index;
 
-		if (current_max_msg.length < msg_start_index + max_length)
+		if (current_max_msg.length < max_length)
 			current_msg_part_end_index = current_max_msg.length;
 		else {
 			current_msg_part_end_index = current_max_msg.lastIndexOf(at);
@@ -70,10 +70,9 @@ export async function send_with_split_at(
 	str: string,
 	at: string,
 	cb: SplitAtCallback = split_at_indexes,
+	max_part_length = MessagePayload.ContentMaxLength,
 ) {
-	const max_length = MessagePayload.ContentMaxLength;
-
-	for (const [start, end] of cb(str, max_length, at))
+	for (const [start, end] of cb(str, max_part_length, at))
 		await message.send(str.slice(start, end).trim());
 }
 
@@ -83,10 +82,9 @@ export async function reply_with_split_at(
 	at: string,
 	reply_parts = false,
 	cb: SplitAtCallback = split_at_indexes,
+	max_part_length = MessagePayload.ContentMaxLength,
 ) {
-	const max_length = MessagePayload.ContentMaxLength;
-
-	for (const [start, end] of cb(str, max_length, at)) {
+	for (const [start, end] of cb(str, max_part_length, at)) {
 		const n_message = await message.reply(str.slice(start, end).trim());
 
 		if (reply_parts)

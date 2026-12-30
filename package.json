@@ -7,13 +7,15 @@
 	"scripts": {
 		"main": "node --import=tsx src/index.ts",
 		"example": "node --import=tsx src/index.example.ts",
-		"lint": "eslint ."
+		"lint": "eslint .",
+		"test": "concurrently --kill-others-on-fail --prefix none npm:test:*",
+		"test:units": "node --import=tsx --import ./test/setup.units.ts --test './src/**/*.test.*'"
 	},
 	"dependencies": {
 		"@fluxerjs/core": "^3.3.0",
 		"@fluxerjs/voice": "^3.5.0",
 		"@types/node": "^26.6.12",
-		"ansis": "^4.6.0",
+		"ansis": "^4.6.2",
 		"dateformat": "^5.0.5",
 		"dotenv": "^18.0.10",
 		"ts-results-es": "^7.1.0"
@@ -25,8 +27,10 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@types/dateformat": "^5.0.3",
+		"concurrently": "^10.1.0",
 		"eslint": "^10.17.0",
-		"tsx": "^4.23.16",
+		"rewire": "^9.0.1",
+		"tsx": "^4.23.18",
 		"typescript-eslint": "^8.79.0"
 	}
 }
