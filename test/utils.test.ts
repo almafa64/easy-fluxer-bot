@@ -1,7 +1,7 @@
 import { describe, it, TestContext } from "node:test";
-import * as utils from "./utils.ts";
+import * as utils from "#root/src/lib/utils.ts";
 import { Message, PermissionFlags } from "@fluxerjs/core";
-import { Command } from "./command_types.ts";
+import { Command } from "#root/src/lib/command_types.ts";
 
 describe("utils env", () => {
 	const funcs = [
@@ -77,10 +77,23 @@ describe("utils.send_with_split_at() (default callback)", () => {
 		);
 	});
 
+	it("should split at any character at max length of one part if separator is empty", async (t: TestContext) => {
+		const msgs: string[] = [];
+
+		await utils.send_with_split_at(
+			{ send: (e: string) => msgs.push(e) } as unknown as Message,
+			"testing1\ntesting2testing3\ntesting4",
+			"",
+			undefined,
+			10,
+		);
+
+		t.assert.deepStrictEqual(msgs, ["testing1\nt", "esting2tes", "ting3\ntest", "ing4"]);
+	});
+
 	it("should split at separator when input string is longer than max length of one part", async (t: TestContext) => {
 		const msgs: string[] = [];
 
-		msgs.length = 0;
 		await utils.send_with_split_at(
 			{ send: (e: string) => msgs.push(e) } as unknown as Message,
 			"testing1\ntesting2\ntesting3",
@@ -94,6 +107,7 @@ describe("utils.send_with_split_at() (default callback)", () => {
 
 	it("should split at any character when input string is longer than max length of one part and no separator is found", async (t: TestContext) => {
 		const msgs: string[] = [];
+
 		await utils.send_with_split_at(
 			{ send: (e: string) => msgs.push(e) } as unknown as Message,
 			"testing1\ntesting2testing3\ntesting4\ntesting\n5te\nsting6",

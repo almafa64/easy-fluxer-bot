@@ -308,4 +308,6 @@ export function generate_command_usage(command: Command) {
 	return out;
 }
 
-command_handler_init();
+// only run init when not testing
+if (process.env.NODE_TEST_CONTEXT === undefined)
+	command_handler_init();

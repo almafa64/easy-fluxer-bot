@@ -150,7 +150,7 @@ export class Argument<const T extends ArgumentTypes = ArgumentTypes> extends Use
 	}
 
 	override get_argument_options() {
-		return (this.options ?? {}) as ArgumentOptions<ArgumentTypes>;
+		return (this.options ?? {}) as ArgumentOptions<T>;
 	}
 
 	types_to_string() {

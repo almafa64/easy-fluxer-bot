@@ -8,8 +8,10 @@
 		"main": "node --import=tsx src/index.ts",
 		"example": "node --import=tsx src/index.example.ts",
 		"lint": "eslint .",
-		"test": "concurrently --kill-others-on-fail --prefix none npm:test:*",
-		"test:units": "node --import=tsx --import ./test/setup.units.ts --test './src/**/*.test.*'"
+		"fmt": "deno fmt",
+		"test": "npm-run-all -p test:*",
+		"test:units": "node --import=tsx --import ./test/setup.units.ts --experimental-test-coverage --test-coverage-include=src/lib/** --test './test/**/*.test.*'",
+		"check": "npm-run-all -s lint test"
 	},
 	"dependencies": {
 		"@fluxerjs/core": "^3.3.0",
@@ -27,8 +29,8 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@types/dateformat": "^5.0.3",
-		"concurrently": "^10.1.0",
 		"eslint": "^10.17.0",
+		"npm-run-all2": "^9.1.0",
 		"rewire": "^9.0.1",
 		"tsx": "^4.23.18",
 		"typescript-eslint": "^8.79.0"
